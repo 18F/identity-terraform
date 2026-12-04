@@ -329,7 +329,7 @@ EOM
 
 resource "aws_cloudwatch_log_group" "guardduty_findings" {
   name              = var.log_group_id
-  retention_in_days = 365
+  retention_in_days = var.cloudwatch_retention_days
   tags = {
     "Name" = var.cloudwatch_name
   }

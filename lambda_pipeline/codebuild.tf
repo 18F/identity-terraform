@@ -1,6 +1,6 @@
 resource "aws_cloudwatch_log_group" "codebuild" {
   name              = "/aws/codebuild/${local.build_project_name}"
-  retention_in_days = 365
+  retention_in_days = var.cloudwatch_retention_days
 
   tags = {
     environment = var.env

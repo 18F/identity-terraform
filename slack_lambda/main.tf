@@ -41,10 +41,9 @@ module "slack_lambda" {
     slack_ok_emoji              = var.slack_ok_emoji
   }
 
-  cloudwatch_retention_days = 365
+  cloudwatch_retention_days = var.cloudwatch_retention_days
   insights_enabled          = false
-  alarm_actions = [
-  ]
+  alarm_actions             = []
 
   role_name_prefix = var.lambda_name
 

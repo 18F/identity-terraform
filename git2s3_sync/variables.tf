@@ -75,13 +75,25 @@ variable "s3_blocked_encryption_types" {
 }
 
 variable "cloudwatch_retention_days" {
-  description = <<EOM
-REQUIRED. Number of days to retain CloudWatch Log Groups/Streams
-for all Log Groups defined in/created by this module.
-EOM
   type        = number
-  default     = 365
+  description = <<EOM
+Number of days to retain CloudWatch Logs for any Log Groups defined in this module.
+Defaults to 30 for non-prod accounts/environments and 3653 (10y) for prod/ATO-boundary accounts/environments.
+EOM
+  default     = 30
+
+  validation {
+    condition = contains(
+      [0, 1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1096, 1827, 2192, 2557, 2922, 3288, 3653],
+      var.cloudwatch_retention_days
+    )
+    error_message = <<EOM
+The log retention period must be one of the following values:
+0, 1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1096, 1827, 2192, 2557, 2922, 3288, or 3653.
+EOM
+  }
 }
+
 
 variable "prevent_tf_log_deletion" {
   description = <<EOM
