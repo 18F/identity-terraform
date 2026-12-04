@@ -129,12 +129,22 @@ variable "log_skip_destroy" {
 }
 
 variable "cloudwatch_retention_days" {
-  default = 2192
-  type    = number
+  type        = number
+  description = <<EOM
+Number of days to retain CloudWatch Logs for any Log Groups defined in this module.
+Defaults to 30 for non-prod accounts/environments and 3653 (10y) for prod/ATO-boundary accounts/environments.
+EOM
+  default     = 30
 
   validation {
-    condition     = contains([1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1096, 1827, 2192, 2557, 2922, 3288, 3653], var.cloudwatch_retention_days)
-    error_message = "cloudwatch_retention_days must be one of the following values: 1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1096, 1827, 2192, 2557, 2922, 3288, 3653."
+    condition = contains(
+      [0, 1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1096, 1827, 2192, 2557, 2922, 3288, 3653],
+      var.cloudwatch_retention_days
+    )
+    error_message = <<EOM
+The log retention period must be one of the following values:
+0, 1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1096, 1827, 2192, 2557, 2922, 3288, or 3653.
+EOM
   }
 }
 
@@ -225,12 +235,15 @@ variable "ok_actions" {
 
 variable "runbook" {
   type        = string
-  description = "A link to a runbook associated with any metric in this module"
+  description = <<EOM
+String containing a link to a runbook, which is passed in as var.runbook to the lambda_alerts child module
+and used to set the alarm_description for each metric alarm in said module. Must be a valid URL.
+EOM
   default     = ""
 
   validation {
     condition = (
-      var.runbook == "" || can(regex("^https?://[\\w.-]+(?:\\.[\\w.-]+)+(?:[/\\w._-]*)?$", var.runbook))
+      var.runbook == "" || can(regex("^?https?:\\/\\/[\\w.-]+(?:\\.[\\w.-]+)+(?:[\\/\\w\\:\\#._-]*)?$", var.runbook))
     )
     error_message = "Runbook must be a valid HTTP or HTTPS URL (e.g., ‘https://example.com/runbook’)."
   }

@@ -46,7 +46,7 @@ data "aws_iam_policy_document" "lambda_policy" {
 # tfsec:ignore:aws-cloudwatch-log-group-customer-key
 resource "aws_cloudwatch_log_group" "windowed_slo_lambda" {
   name              = "/aws/lambda/${local.name}_windowed_slo"
-  retention_in_days = 365
+  retention_in_days = var.cloudwatch_retention_days
 }
 
 resource "aws_iam_role" "windowed_slo_lambda" {
